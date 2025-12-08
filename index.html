@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Control Car</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="screen active">
+        <div class="intro-container">
+            <img id="intro-image" src="Gemini_Generated_Image_c25qfbc25qfbc25q.png" alt="Car Control Intro" class="intro-image">
+            <div class="intro-overlay">
+                <h1 class="intro-title">Voice Control Car</h1>
+                <p class="intro-subtitle">Control your car with voice commands</p>
+                <button id="start-btn" class="btn-primary">Get Started</button>
+            </div>
+            <button id="intro-fullscreen-btn" class="btn-icon intro-fullscreen-btn" title="Toggle Fullscreen">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Onboarding Screen -->
+    <div id="onboarding-screen" class="screen">
+        <img id="onboarding-bg-image" src="Gemini_Generated_Image_c25qfbc25qfbc25q.png" alt="Background" class="onboarding-bg-image">
+        <button id="onboarding-fullscreen-btn" class="btn-icon onboarding-fullscreen-btn" title="Toggle Fullscreen">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+        </button>
+        <div class="onboarding-container">
+            <div class="onboarding-content">
+                <div class="onboarding-step active" data-step="1">
+                    <div class="step-icon">🚗</div>
+                    <h2>Welcome</h2>
+                    <p>Control your car using voice commands. Simply speak naturally and the system will understand your commands.</p>
+                </div>
+                
+                <div class="onboarding-step" data-step="2">
+                    <div class="step-icon">🎤</div>
+                    <h2>Microphone Access</h2>
+                    <p>Allow microphone access when prompted. The system uses advanced speech recognition to understand your commands.</p>
+                </div>
+                
+                <div class="onboarding-step" data-step="3">
+                    <div class="step-icon">⬆️</div>
+                    <h2>Forward</h2>
+                    <p>Say <strong>"Forward"</strong>, <strong>"Go Forward"</strong>, <strong>"Move Forward"</strong>, or <strong>"Go"</strong> to move forward</p>
+                </div>
+                
+                <div class="onboarding-step" data-step="4">
+                    <div class="step-icon">⬇️</div>
+                    <h2>Backward</h2>
+                    <p>Say <strong>"Backward"</strong>, <strong>"Go Back"</strong>, <strong>"Reverse"</strong>, or <strong>"Back"</strong> to move backward</p>
+                </div>
+                
+                <div class="onboarding-step" data-step="5">
+                    <div class="step-icon">⬅️</div>
+                    <h2>Left</h2>
+                    <p>Say <strong>"Left"</strong>, <strong>"Turn Left"</strong>, or <strong>"Go Left"</strong> to turn left</p>
+                </div>
+                
+                <div class="onboarding-step" data-step="6">
+                    <div class="step-icon">➡️</div>
+                    <h2>Right</h2>
+                    <p>Say <strong>"Right"</strong>, <strong>"Turn Right"</strong>, or <strong>"Go Right"</strong> to turn right</p>
+                </div>
+                
+                <div class="onboarding-step" data-step="7">
+                    <div class="step-icon">⏹️</div>
+                    <h2>Stop</h2>
+                    <p>Say <strong>"Stop"</strong>, <strong>"Halt"</strong>, or <strong>"Brake"</strong> to stop the car</p>
+                </div>
+                
+                <div class="onboarding-step" data-step="8">
+                    <div class="step-icon">🤖</div>
+                    <h2>Auto Mode</h2>
+                    <p>Say <strong>"Auto"</strong> or <strong>"Automatic"</strong> to enable autonomous mode. Say <strong>"Manual"</strong> to return to manual control.</p>
+                </div>
+            </div>
+            
+            <div class="onboarding-navigation">
+                <button id="prev-btn" class="btn-secondary" style="display: none;">Previous</button>
+                <div class="step-indicators">
+                    <span class="step-dot active"></span>
+                    <span class="step-dot"></span>
+                    <span class="step-dot"></span>
+                    <span class="step-dot"></span>
+                    <span class="step-dot"></span>
+                    <span class="step-dot"></span>
+                    <span class="step-dot"></span>
+                    <span class="step-dot"></span>
+                </div>
+                <button id="next-btn" class="btn-primary">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="app-screen" class="screen">
+        <div class="app-header">
+            <h2>Voice Control</h2>
+            <div class="header-controls">
+                <button id="fullscreen-btn" class="btn-icon" title="Toggle Fullscreen">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="canvas-container"></div>
+        <div class="app-footer">
+            <button id="start-car-btn" class="btn-primary btn-large">Start Car</button>
+            <div class="status-info">
+                <div class="status-item">
+                    <span class="status-label">Connection:</span>
+                    <span id="connection-status" class="status-value">Disconnected</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Auto-mode:</span>
+                    <span id="auto-mode-status" class="status-value">OFF</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Last Command:</span>
+                    <span id="last-command" class="status-value">None</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Listening:</span>
+                    <span id="listening-status" class="status-value">OFF</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="sketch.js"></script>
+</body>
+</html>
+
