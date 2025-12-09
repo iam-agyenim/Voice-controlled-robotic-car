@@ -11,6 +11,7 @@ let isListening = false;
 let lastRecognizedText = "";
 let recognitionConfidence = 0;
 let isProcessingCommand = false;
+let voiceRecognitionEnabled = true; // Track if voice recognition is enabled
 
 // Command mapping with variations
 const commandMap = {
@@ -130,10 +131,10 @@ function initVoiceRecognition() {
     if (typeof window.updateListeningStatus === 'function') {
       window.updateListeningStatus(false);
     }
-    // Restart recognition if it ended unexpectedly
-    if (!isProcessingCommand) {
+    // Restart recognition if it ended unexpectedly and voice recognition is enabled
+    if (!isProcessingCommand && voiceRecognitionEnabled) {
       setTimeout(() => {
-        if (recognition && !isListening) {
+        if (recognition && !isListening && voiceRecognitionEnabled) {
           try {
             recognition.start();
           } catch (e) {
@@ -210,9 +211,73 @@ function initVoiceRecognition() {
   }
 }
 
+// Stop voice recognition
+function stopVoiceRecognition() {
+  if (recognition && isListening) {
+    try {
+      recognition.stop();
+      voiceRecognitionEnabled = false;
+      isListening = false;
+      console.log('Voice recognition stopped');
+      if (typeof window.updateListeningStatus === 'function') {
+        window.updateListeningStatus(false);
+      }
+      // Stop the car when voice recognition is stopped
+      if (isConnected) {
+        sendCommand("s");
+      }
+    } catch (e) {
+      console.error('Error stopping recognition:', e);
+    }
+  } else {
+    voiceRecognitionEnabled = false;
+  }
+}
+
+// Start voice recognition
+function startVoiceRecognition() {
+  if (!recognition) {
+    initVoiceRecognition();
+    return;
+  }
+  
+  voiceRecognitionEnabled = true;
+  if (!isListening) {
+    try {
+      recognition.start();
+      console.log('Voice recognition started');
+      // The onstart event will update the status, but we can also set it here
+      // The actual status will be updated when recognition.onstart fires
+    } catch (e) {
+      console.error('Error starting recognition:', e);
+      // If start fails, try recreating recognition
+      setTimeout(() => {
+        initVoiceRecognition();
+      }, 500);
+    }
+  } else {
+    // Already listening, just update the enabled flag
+    voiceRecognitionEnabled = true;
+  }
+}
+
+// Toggle voice recognition on/off
+function toggleVoiceRecognition() {
+  if (voiceRecognitionEnabled && isListening) {
+    stopVoiceRecognition();
+  } else {
+    startVoiceRecognition();
+  }
+}
+
+// Expose functions globally
+window.stopVoiceRecognition = stopVoiceRecognition;
+window.startVoiceRecognition = startVoiceRecognition;
+window.toggleVoiceRecognition = toggleVoiceRecognition;
+
 // Process voice command
 function processVoiceCommand(text) {
-  if (isProcessingCommand || !text) return;
+  if (isProcessingCommand || !text || !voiceRecognitionEnabled) return;
   
   isProcessingCommand = true;
   console.log('Processing command:', text);
